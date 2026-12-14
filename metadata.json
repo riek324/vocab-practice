@@ -1,0 +1,6 @@
+{
+  "name": "ステップ英語 〜カタカナルビで学ぶ中学英語〜",
+  "description": "カタカナルビ・音声読み上げ・7段階スモールステップ・やり直し解説・2Dちびキャラきせかえで楽しく基礎が身につく中学英語学習アプリ",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

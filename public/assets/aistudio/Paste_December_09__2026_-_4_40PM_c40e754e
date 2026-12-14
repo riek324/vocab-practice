@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>基本動詞マスター｜ログボ＆ツルッと2Dアバター完全版</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'M PLUS Rounded 1c', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.4s ease;
+    }
+    .btn-push {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+    }
+    .btn-push:active {
+      transform: scale(0.96);
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes chibiFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    .chibi-idle {
+      transform-origin: 70px 80px;
+      animation: chibiFloat 2.8s ease-in-out infinite;
+    }
+    @keyframes chibiJoy {
+      0% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-10px) scale(1.08); }
+      70% { transform: translateY(-3px) scale(0.97); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    .chibi-joy {
+      transform-origin: 70px 80px;
+      animation: chibiJoy 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes framePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45); }
+      50% { box-shadow: 0 0 14px 3px rgba(56, 189, 248, 0.75); }
+    }
+    .frame-neon-anim {
+      animation: framePulse 2.2s infinite ease-in-out;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    ruby rt {
+      font-size: 0.58em;
+      font-weight: 700;
+      color: #0284c7;
+      letter-spacing: -0.02em;
+    }
+    body.hide-ruby ruby rt {
+      display: none;
+    }
+  </style>
+</head>
+<body id="app-body" class="min-h-screen flex flex-col bg-gradient-to-b from-sky-50 via-white to-slate-50">
+  <!-- トップヘッダー -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
+    <div class="max-w-4xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+      <!-- アバター＆プロフィールボタン -->
+      <button onclick="openAvatarModal()" class="flex items-center gap-2.5 text-left group focus:outline-none bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-sky-300 pr-3 pl-1.5 py-1 rounded-2xl transition">
+        <div id="header-avatar-box" class="w-12 h-12 rounded-2xl overflow-hidden shrink-0 shadow-2xs border-2 border-sky-200 bg-white relative">
+          <!-- ツルッと2Dアバターまたはカスタム画像プレビュー -->
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span id="header-player-name" class="text-xs sm:text-sm font-extrabold text-slate-800 truncate max-w-[90px] sm:max-w-[130px]">チャレンジャー</span>
+            <span class="text-[10px] font-extrabold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md shrink-0">きせかえ✨</span>
+          </div>
+          <div class="flex items-center gap-2 mt-0.5">
+            <span id="header-rank-badge" class="text-[10px] font-extrabold text-indigo-600">見習い</span>
+            <span class="text-xs font-extrabold text-amber-600">💰 <span id="header-points">0</span> pt</span>
+          </div>
+        </div>
+      </button>
+
+      <!-- 進捗＆ログボステータス -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <button onclick="openDailyModal()" class="btn-push flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2.5 sm:px-3 py-1.5 rounded-2xl text-xs font-extrabold text-amber-800">
+          <span>🎁</span>
+          <span class="hidden sm:inline">毎日ログボ:</span>
+          <span id="header-daily-status" class="text-amber-600">0/5問</span>
+        </button>
+
+        <div class="bg-emerald-50 border border-emerald-200 px-2.5 sm:px-3 py-1.5 rounded-2xl text-xs font-extrabold text-emerald-800 flex items-center gap-1">
+          <span>📘</span>
+          <span id="header-progress-count">0</span><span class="text-emerald-600/80">/20</span>
+        </div>
+
+        <button id="header-ruby-btn" onclick="toggleRuby()" title="英語のカタカナルビ切り替え" class="btn-push px-2.5 py-1.5 rounded-2xl border text-xs font-extrabold transition bg-sky-50 border-sky-200 text-sky-700">
+          ルビON
+        </button>
+
+        <button onclick="openResetModal()" title="データリセット" class="p-2 text-slate-400 hover:text-rose-500 rounded-xl hover:bg-rose-50 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main id="app-main" class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-5 py-5 sm:py-7">
+    <!-- JSで描画 -->
+  </main>
+
+  <!-- フッター -->
+  <footer class="text-center py-4 text-xs text-slate-400 font-bold">
+    中学英語 基本動詞マスター 20選
+  </footer>
+
+  <!-- トースト通知エリア -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-sm px-4"></div>
+
+  <!-- 2Dアバター作成・カスタマイズショップモーダル -->
+  <div id="avatar-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4">
+    <div id="avatar-modal-content" class="bg-white rounded-3xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl border-2 border-sky-200 animate-pop max-h-[92vh] overflow-y-auto">
+      <!-- JSで描画 -->
+    </div>
+  </div>
+
+  <!-- ログインボーナスモーダル -->
+  <div id="daily-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div id="daily-modal-content" class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-amber-200 animate-pop">
+      <!-- JSで描画 -->
+    </div>
+  </div>
+
+  <!-- リセット確認モーダル -->
+  <div id="reset-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-2 border-rose-200 animate-pop space-y-4">
+      <div class="text-center space-y-2">
+        <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl mx-auto">⚠️</div>
+        <h3 class="text-lg font-extrabold text-slate-800">学習データをリセットしますか？</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          覚えた単語・ポイント・解放したアバターパーツが初期状態に戻ります。この操作は取り消せません。
+        </p>
+      </div>
+      <div class="flex gap-2.5 pt-2">
+        <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm">
+          キャンセル
+        </button>
+        <button onclick="confirmResetProgress()" class="flex-1 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm">
+          リセットする
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * データ定義：中学英語の基本動詞 20語
+     * =========================================================================
+     */
+    const VERBS = [
+      { id: 'play', base: 'play', past: 'played', meaning: '（スポーツを）する・（楽器を）ひく', exampleEn: 'I play tennis after school.', exampleJa: '私は放課後テニスをします。', category: '基本動作' },
+      { id: 'like', base: 'like', past: 'liked', meaning: '〜が好きである', exampleEn: 'She likes music very much.', exampleJa: '彼女は音楽がとても好きです。', category: '気持ち・状態' },
+      { id: 'have', base: 'have', past: 'had', meaning: '〜を持っている・食べる', exampleEn: 'We have a cute dog.', exampleJa: '私たちはかわいい犬を飼っています。', category: '気持ち・状態' },
+      { id: 'go', base: 'go', past: 'went', meaning: '行く', exampleEn: 'I go to school by bike.', exampleJa: '私は自転車で学校へ行きます。', category: '移動・生活' },
+      { id: 'come', base: 'come', past: 'came', meaning: '来る', exampleEn: 'Please come to my house.', exampleJa: '私の家に来てください。', category: '移動・生活' },
+      { id: 'eat', base: 'eat', past: 'ate', meaning: '食べる', exampleEn: 'He eats breakfast at seven.', exampleJa: '彼は7時に朝食を食べます。', category: '移動・生活' },
+      { id: 'drink', base: 'drink', past: 'drank', meaning: '飲む', exampleEn: 'I drink milk every morning.', exampleJa: '私は毎朝牛乳を飲みます。', category: '移動・生活' },
+      { id: 'study', base: 'study', past: 'studied', meaning: '勉強する', exampleEn: 'They study English hard.', exampleJa: '彼らは一生懸命英語を勉強します。', category: '学校・学習' },
+      { id: 'read', base: 'read', past: 'read', meaning: '読む', exampleEn: 'My father reads books at night.', exampleJa: '父は夜に本を読みます。', category: '学校・学習' },
+      { id: 'write', base: 'write', past: 'wrote', meaning: '書く', exampleEn: 'I write a letter to my friend.', exampleJa: '私は友達に手紙を書きます。', category: '学校・学習' },
+      { id: 'speak', base: 'speak', past: 'spoke', meaning: '（言語を）話す', exampleEn: 'Can you speak Japanese?', exampleJa: 'あなたは日本語を話せますか？', category: '学校・学習' },
+      { id: 'listen', base: 'listen', past: 'listened', meaning: '（注意して）聞く', exampleEn: 'I listen to music in my room.', exampleJa: '私は部屋で音楽を聴きます。', category: '学校・学習' },
+      { id: 'watch', base: 'watch', past: 'watched', meaning: '（テレビ・試合を）見る', exampleEn: 'We watch TV after dinner.', exampleJa: '私たちは夕食後にテレビを見ます。', category: '日常・余暇' },
+      { id: 'see', base: 'see', past: 'saw', meaning: '見える・（映画や人に）会う', exampleEn: 'I saw Ken at the station.', exampleJa: '私は駅でケンに会いました。', category: '日常・余暇' },
+      { id: 'make', base: 'make', past: 'made', meaning: '作る', exampleEn: 'She makes a cake on Sunday.', exampleJa: '彼女は日曜日にケーキを作ります。', category: '日常・余暇' },
+      { id: 'use', base: 'use', past: 'used', meaning: '使う', exampleEn: 'May I use this pen?', exampleJa: 'このペンを使ってもいいですか？', category: '日常・余暇' },
+      { id: 'know', base: 'know', past: 'knew', meaning: '知っている', exampleEn: 'I know his name.', exampleJa: '私は彼の名前を知っています。', category: '気持ち・状態' },
+      { id: 'want', base: 'want', past: 'wanted', meaning: '〜がほしい・〜したい', exampleEn: 'I want a new bag.', exampleJa: '私は新しいかばんがほしいです。', category: '気持ち・状態' },
+      { id: 'help', base: 'help', past: 'helped', meaning: '手伝う・助ける', exampleEn: 'He always helps his mother.', exampleJa: '彼はいつもお母さんを手伝います。', category: '日常・余暇' },
+      { id: 'run', base: 'run', past: 'ran', meaning: '走る', exampleEn: 'They run in the park.', exampleJa: '彼らは公園で走ります。', category: '基本動作' }
+    ];
+
+    // 英単語カタカナ読みルビ辞書
+    const EN_RUBY_DICT = {
+      play: 'プレイ', plays: 'プレイズ', played: 'プレイド',
+      like: 'ライク', likes: 'ライクス', liked: 'ライクト',
+      have: 'ハヴ', has: 'ハズ', had: 'ハッド',
+      go: 'ゴウ', goes: 'ゴウズ', went: 'ウェント',
+      come: 'カム', comes: 'カムズ', came: 'ケイム',
+      eat: 'イート', eats: 'イーツ', ate: 'エイト',
+      drink: 'ドリンク', drinks: 'ドリンクス', drank: 'ドランク',
+      study: 'スタディ', studies: 'スタディズ', studied: 'スタディド',
+      read: 'リード', reads: 'リーズ',
+      write: 'ライト', writes: 'ライツ', wrote: 'ロウト',
+      speak: 'スピーク', speaks: 'スピークス', spoke: 'スポウク',
+      listen: 'リッスン', listens: 'リッスンズ', listened: 'リッスンド',
+      watch: 'ウォッチ', watches: 'ウォッチズ', watched: 'ウォッチト',
+      see: 'シー', sees: 'シーズ', saw: 'ソー',
+      make: 'メイク', makes: 'メイクス', made: 'メイド',
+      use: 'ユーズ', uses: 'ユージズ', used: 'ユーズド',
+      know: 'ノウ', knows: 'ノウズ', knew: 'ニュー',
+      want: 'ウォント', wants: 'ウォンツ', wanted: 'ウォンティド',
+      help: 'ヘルプ', helps: 'ヘルプス', helped: 'ヘルプト',
+      run: 'ラン', runs: 'ランズ', ran: 'ラン',
+      tennis: 'テニス', after: 'アフター', school: 'スクール',
+      she: 'シー', music: 'ミュージック', very: 'ヴェリー', much: 'マッチ',
+      we: 'ウィー', cute: 'キュート', dog: 'ドッグ',
+      bike: 'バイク', please: 'プリーズ', house: 'ハウス',
+      he: 'ヒー', breakfast: 'ブレックファスト', seven: 'セヴン',
+      milk: 'ミルク', every: 'エヴリー', morning: 'モーニング',
+      they: 'ゼイ', english: 'イングリッシュ', hard: 'ハード',
+      father: 'ファーザー', books: 'ブックス', night: 'ナイト',
+      letter: 'レター', friend: 'フレンド',
+      can: 'キャン', you: 'ユー', japanese: 'ジャパニーズ',
+      room: 'ルーム', dinner: 'ディナー',
+      ken: 'ケン', station: 'ステイション',
+      cake: 'ケイク', sunday: 'サンデイ',
+      may: 'メイ', this: 'ディス', pen: 'ペン',
+      his: 'ヒズ', name: 'ネイム',
+      new: 'ニュー', bag: 'バッグ',
+      always: 'オールウェイズ', mother: 'マザー',
+      park: 'パーク'
+    };
+
+    function withEnRuby(text) {
+      if (!text) return '';
+      return String(text).replace(/\b([A-Za-z]+)\b/g, (word) => {
+        const kana = EN_RUBY_DICT[word.toLowerCase()];
+        if (!kana) return word;
+        return `<ruby>${word}<rt>${kana}</rt></ruby>`;
+      });
+    }
+
+    /**
+     * =========================================================================
+     * ツルッと2Dアバター＆背景・フレーム カタログデータ
+     * =========================================================================
+     */
+    const AVATAR_CATALOG = {
+      baseType: [
+        { id: 'type_human', name: 'ヒト', icon: '🧑', cost: 0 },
+        { id: 'type_cat', name: 'ネコ', icon: '🐱', cost: 0 },
+        { id: 'type_dog', name: 'イヌ', icon: '🐶', cost: 0 },
+        { id: 'type_rabbit', name: 'ウサギ', icon: '🐰', cost: 40 },
+        { id: 'type_slime', name: 'スライム', icon: '💧', cost: 60 }
+      ],
+      mainColor: [
+        { id: 'mc_peach', name: 'ピーチ肌', fill: '#ffe0c8', stroke: '#e2b494', cost: 0 },
+        { id: 'mc_tan', name: 'こんがり肌', fill: '#e5b887', stroke: '#bd8c5a', cost: 0 },
+        { id: 'mc_sky', name: 'スカイブルー', fill: '#bae6fd', stroke: '#38bdf8', cost: 0 },
+        { id: 'mc_orange', name: 'みかんオレンジ', fill: '#fed7aa', stroke: '#fb923c', cost: 0 },
+        { id: 'mc_sakura', name: 'さくらピンク', fill: '#fbcfe8', stroke: '#f472b6', cost: 30 },
+        { id: 'mc_mint', name: 'ミントグリーン', fill: '#bbf7d0', stroke: '#4ade80', cost: 30 },
+        { id: 'mc_gold', name: 'ゴールデンスター', fill: '#fef08a', stroke: '#eab308', cost: 80 }
+      ],
+      hairStyle: [
+        { id: 'hs_short', name: 'ショート', icon: '✂️', cost: 0 },
+        { id: 'hs_bob', name: 'おかっぱ', icon: '🍄', cost: 0 },
+        { id: 'hs_pigtails', name: 'おさげ', icon: '🎀', cost: 0 },
+        { id: 'hs_none', name: 'なし（ぼうし風）', icon: '🥚', cost: 0 },
+        { id: 'hs_spiky', name: 'ツンツン', icon: '⚡', cost: 30 },
+        { id: 'hs_twintail', name: 'ツインテール', icon: '🌸', cost: 40 },
+        { id: 'hs_ponytail', name: 'ポニーテール', icon: '🐴', cost: 40 }
+      ],
+      hairColor: [
+        { id: 'hc_black', name: 'くろかみ', fill: '#334155', cost: 0 },
+        { id: 'hc_brown', name: 'ちゃいろ', fill: '#92400e', cost: 0 },
+        { id: 'hc_blonde', name: 'きんぱつ', fill: '#facc15', cost: 30 },
+        { id: 'hc_pink', name: 'チェリーピンク', fill: '#ec4899', cost: 40 },
+        { id: 'hc_blue', name: 'クールブルー', fill: '#0284c7', cost: 40 }
+      ],
+      outfit: [
+        { id: 'of_tshirt', name: 'シンプルTシャツ', icon: '👕', cost: 0 },
+        { id: 'of_hoodie', name: 'パーカー', icon: '🧥', cost: 30 },
+        { id: 'of_ribbon', name: 'リボンタイ', icon: '🎀', cost: 40 },
+        { id: 'of_scarf', name: 'ヒーローマフラー', icon: '🧣', cost: 60 },
+        { id: 'of_royal', name: 'おうさまマント', icon: '👑', cost: 100 }
+      ],
+      outfitColor: [
+        { id: 'oc_blue', name: 'ブルー', fill: '#38bdf8', sub: '#0284c7', cost: 0 },
+        { id: 'oc_red', name: 'レッド', fill: '#fb7185', sub: '#e11d48', cost: 0 },
+        { id: 'oc_green', name: 'グリーン', fill: '#4ade80', sub: '#16a34a', cost: 0 },
+        { id: 'oc_purple', name: 'パープル', fill: '#c084fc', sub: '#9333ea', cost: 30 },
+        { id: 'oc_gold', name: 'ゴールド', fill: '#facc15', sub: '#ca8a04', cost: 60 }
+      ],
+      bg: [
+        { id: 'bg_sky', name: 'あおぞら', css: 'linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%)', cost: 0 },
+        { id: 'bg_mint', name: 'そうげん', css: 'linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%)', cost: 0 },
+        { id: 'bg_yellow', name: 'ひだまり', css: 'linear-gradient(135deg, #fef9c3 0%, #fde047 100%)', cost: 0 },
+        { id: 'bg_sakura', name: 'さくら色', css: 'linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%)', cost: 30 },
+        { id: 'bg_space', name: 'うちゅう', css: 'linear-gradient(135deg, #1e1b4b 0%, #312e81 100%)', cost: 70 }
+      ],
+      frame: [
+        { id: 'fr_basic', name: 'シンプルスカイ', borderClass: 'border-2 border-sky-200 ring-0', badge: '', cost: 0 },
+        { id: 'fr_gold', name: 'ゴールドリッチ', borderClass: 'border-2 border-amber-400 ring-2 ring-amber-300/70', badge: '✨', cost: 40 },
+        { id: 'fr_sakura', name: 'サクラブロッサム', borderClass: 'border-2 border-pink-400 ring-2 ring-pink-200', badge: '🌸', cost: 50 },
+        { id: 'fr_neon', name: 'サイバーネオン', borderClass: 'border-2 border-cyan-400 ring-2 ring-sky-300 frame-neon-anim', badge: '⚡', cost: 70 },
+        { id: 'fr_crown', name: 'ロイヤルクラウン', borderClass: 'border-2 border-yellow-500 ring-2 ring-amber-400', badge: '👑', cost: 100 }
+      ],
+      appTheme: [
+        { id: 'thm_sky', name: 'スカイブリーズ', bodyClass: 'from-sky-50 via-white to-slate-50', preview: 'linear-gradient(135deg, #e0f2fe, #f8fafc)', cost: 0 },
+        { id: 'thm_mint', name: 'フォレストミント', bodyClass: 'from-emerald-50 via-teal-50/40 to-white', preview: 'linear-gradient(135deg, #d1fae5, #f0fdfa)', cost: 40 },
+        { id: 'thm_sakura', name: 'サクラピンク', bodyClass: 'from-pink-50 via-rose-50/40 to-white', preview: 'linear-gradient(135deg, #fce7f3, #fff1f2)', cost: 50 },
+        { id: 'thm_sunset', name: 'サンセットオレンジ', bodyClass: 'from-amber-50 via-orange-50/40 to-white', preview: 'linear-gradient(135deg, #fef3c7, #ffedd5)', cost: 60 },
+        { id: 'thm_galaxy', name: 'ギャラクシーナイト', bodyClass: 'from-indigo-100 via-purple-50 to-slate-100', preview: 'linear-gradient(135deg, #c7d2fe, #e9d5ff)', cost: 90 }
+      ]
+    };
+
+    const STORAGE_KEY = 'basic_verbs_master_v5';
+    const DAILY_GOAL = 5;
+
+    function getTodayString() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getYesterdayString() {
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function createDefaultState() {
+      return {
+        view: 'home',
+        playerName: 'チャレンジャー',
+        showRuby: true,
+        avatarCreated: false,
+        avatarEditTab: 'baseType',
+        points: 50,
+        totalCorrect: 0,
+        streakDays: 1,
+        lastLoginDate: getTodayString(),
+        dailyDate: getTodayString(),
+        dailyCount: 0,
+        dailyClaimed: false,
+        learnedWords: {},
+        unlockedItems: [
+          'type_human', 'type_cat', 'type_dog',
+          'mc_peach', 'mc_tan', 'mc_sky', 'mc_orange',
+          'hs_short', 'hs_bob', 'hs_pigtails', 'hs_none',
+          'hc_black', 'hc_brown',
+          'of_tshirt',
+          'oc_blue', 'oc_red', 'oc_green',
+          'bg_sky', 'bg_mint', 'bg_yellow',
+          'fr_basic',
+          'thm_sky'
+        ],
+        avatar: {
+          customImageUrl: '',
+          baseType: 'type_human',
+          mainColor: 'mc_peach',
+          hairStyle: 'hs_short',
+          hairColor: 'hc_black',
+          outfit: 'of_tshirt',
+          outfitColor: 'oc_blue',
+          bg: 'bg_sky',
+          frame: 'fr_basic',
+          appTheme: 'thm_sky'
+        },
+        cardIndex: 0,
+        cardFlipped: false,
+        cardFilter: 'all',
+        quizMode: 'meaning',
+        quizQueue: [],
+        quizCurrentIndex: 0,
+        quizSelected: null,
+        quizScore: 0,
+        quizFinished: false,
+        quizPerfectBonusGiven: false,
+        quizRetryRequired: false,
+        quizRetrySolved: false,
+        quizRetryChoice: null,
+        scramblePicked: [],
+        typingValue: '',
+        listFilter: 'all'
+      };
+    }
+
+    function loadState() {
+      const def = createDefaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return def;
+        const parsed = JSON.parse(raw);
+        const merged = {
+          ...def,
+          ...parsed,
+          avatar: { ...def.avatar, ...(parsed.avatar || {}) },
+          learnedWords: { ...(parsed.learnedWords || {}) },
+          unlockedItems: Array.isArray(parsed.unlockedItems) ? parsed.unlockedItems : def.unlockedItems
+        };
+        if (merged.avatar.baseType === 'type_boy' || merged.avatar.baseType === 'type_girl') {
+          merged.avatar.baseType = 'type_human';
+        }
+        const today = getTodayString();
+        const yesterday = getYesterdayString();
+        if (merged.lastLoginDate !== today) {
+          if (merged.lastLoginDate === yesterday) {
+            merged.streakDays = (merged.streakDays || 1) + 1;
+          } else {
+            merged.streakDays = 1;
+          }
+          merged.lastLoginDate = today;
+        }
+        if (merged.dailyDate !== today) {
+          merged.dailyDate = today;
+          merged.dailyCount = 0;
+          merged.dailyClaimed = false;
+        }
+        return merged;
+      } catch (e) {
+        return def;
+      }
+    }
+
+    let state = loadState();
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getLearnedCount() {
+      return Object.keys(state.learnedWords).filter(id => state.learnedWords[id]).length;
+    }
+
+    function getRankInfo() {
+      const count = getLearnedCount();
+      if (count >= 20) return { title: '👑 基本動詞マスター', color: 'text-amber-600' };
+      if (count >= 15) return { title: '🔥 エリートチャレンジャー', color: 'text-rose-600' };
+      if (count >= 10) return { title: '⭐ 中級冒険者', color: 'text-indigo-600' };
+      if (count >= 5) return { title: '🌱 かけだし学習者', color: 'text-emerald-600' };
+      return { title: '🥚 見習い', color: 'text-sky-600' };
+    }
+
+    function showToast(msg, colorClass = 'bg-slate-800 text-white') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = `px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-extrabold animate-pop text-center ${colorClass}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2400);
+    }
+
+    function speakEnglish(text) {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const uttr = new SpeechSynthesisUtterance(text);
+        uttr.lang = 'en-US';
+        uttr.rate = 0.92;
+        window.speechSynthesis.speak(uttr);
+      } catch (e) {}
+    }
+
+    function applyAppTheme() {
+      const body = document.getElementById('app-body');
+      if (!body) return;
+      const thm = AVATAR_CATALOG.appTheme.find(t => t.id === state.avatar.appTheme) || AVATAR_CATALOG.appTheme[0];
+      body.className = `min-h-screen flex flex-col bg-gradient-to-b ${thm.bodyClass} ${state.showRuby ? '' : 'hide-ruby'}`;
+    }
+
+    function toggleRuby() {
+      state.showRuby = !state.showRuby;
+      saveProgress();
+      applyAppTheme();
+      updateHeaderUI(false);
+      render();
+      showToast(state.showRuby ? '🔤 英語カタカナルビをONにしました！' : '🔤 英語カタカナルビをOFFにしました', 'bg-sky-600 text-white');
+    }
+
+    /**
+     * =========================================================================
+     * ツルッと2Dちびキャラ SVG レンダラー（首なし・頭と服が密着フィット）
+     * =========================================================================
+     */
+    function renderAvatarSVG(avatarCfg = state.avatar, isJoy = false) {
+      if (avatarCfg.customImageUrl) {
+        return `<img src="${avatarCfg.customImageUrl}" alt="マイアバター" class="w-full h-full object-cover" onerror="this.style.display='none'" />`;
+      }
+
+      const bgObj = AVATAR_CATALOG.bg.find(b => b.id === avatarCfg.bg) || AVATAR_CATALOG.bg[0];
+      const mcObj = AVATAR_CATALOG.mainColor.find(m => m.id === avatarCfg.mainColor) || AVATAR_CATALOG.mainColor[0];
+      const hcObj = AVATAR_CATALOG.hairColor.find(h => h.id === avatarCfg.hairColor) || AVATAR_CATALOG.hairColor[0];
+      const ocObj = AVATAR_CATALOG.outfitColor.find(o => o.id === avatarCfg.outfitColor) || AVATAR_CATALOG.outfitColor[0];
+
+      const isHuman = avatarCfg.baseType === 'type_human';
+      const animClass = isJoy ? 'chibi-joy' : 'chibi-idle';
+
+      // 動物の耳パーツ
+      let animalEarsSvg = '';
+      if (avatarCfg.baseType === 'type_cat') {
+        animalEarsSvg = `
+          <polygon points="34,54 42,20 62,42" fill="${mcObj.fill}" stroke="${mcObj.stroke}" stroke-width="3" stroke-linejoin="round" />
+          <polygon points="106,54 98,20 78,42" fill="${mcObj.fill}" stroke="${mcObj.stroke}" stroke-width="3" stroke-linejoin="round" />
+          <polygon points="40,48 45,28 57,41" fill="#fda4af" />
+          <polygon points="100,48 95,28 83,41" fill="#fda4af" />
+        `;
+      } else if (avatarCfg.baseType === 'type_dog') {
+        animalEarsSvg = `
+          <ellipse cx="30" cy="66" rx="11" ry="24" transform="rotate(16 30 66)" fill="${mcObj.stroke}" />
+          <ellipse cx="110" cy="66" rx="11" ry="24" transform="rotate(-16 110 66)" fill="${mcObj.stroke}" />
+        `;
+      } else if (avatarCfg.baseType === 'type_rabbit') {
+        animalEarsSvg = `
+          <rect x="44" y="8" width="16" height="42" rx="8" fill="${mcObj.fill}" stroke="${mcObj.stroke}" stroke-width="3" />
+          <rect x="80" y="8" width="16" height="42" rx="8" fill="${mcObj.fill}" stroke="${mcObj.stroke}" stroke-width="3" />
+          <rect x="49" y="14" width="6" height="28" rx="3" fill="#fda4af" />
+          <rect x="85" y="14" width="6" height="28" rx="3" fill="#fda4af" />
+        `;
+      } else if (avatarCfg.baseType === 'type_slime') {
+        animalEarsSvg = `
+          <path d="M64,38 Q70,18 76,38 Z" fill="${mcObj.fill}" stroke="${mcObj.stroke}" stroke-width="3" stroke-linejoin="round" />
+        `;
+      }
+
+      // 後ろ髪・サイド髪（ヒトのみ）
+      // 頭の輪郭: x=32..108 (幅76, 中心70), y=40..112 (rx=35) にぴったり重なる円弧 (A 38 36) を使用
+      let backHairSvg = '';
+      let frontHairSvg = '';
+      if (isHuman && avatarCfg.hairStyle !== 'hs_none') {
+        const hc = hcObj.fill;
+        if (avatarCfg.hairStyle === 'hs_bob') {
+          backHairSvg = `<rect x="28" y="38" width="84" height="68" rx="38" fill="${hc}" />`;
+          frontHairSvg = `<path d="M30,74 A 40 36 0 0 1 110,74 L108,68 C95,62 82,65 70,60 C58,65 45,62 32,68 Z" fill="${hc}" />`;
+        } else if (avatarCfg.hairStyle === 'hs_pigtails') {
+          backHairSvg = `
+            <rect x="20" y="68" width="16" height="40" rx="8" fill="${hc}" />
+            <rect x="104" y="68" width="16" height="40" rx="8" fill="${hc}" />
+            <circle cx="30" cy="68" r="5" fill="#fb7185" />
+            <circle cx="110" cy="68" r="5" fill="#fb7185" />
+          `;
+          frontHairSvg = `<path d="M30,74 A 40 36 0 0 1 110,74 L108,68 C94,61 80,64 70,59 C60,64 46,61 32,68 Z" fill="${hc}" />`;
+        } else if (avatarCfg.hairStyle === 'hs_twintail') {
+          backHairSvg = `
+            <path d="M33,62 Q12,72 18,108 Q29,104 34,78 Z" fill="${hc}" />
+            <path d="M107,62 Q128,72 122,108 Q111,104 106,78 Z" fill="${hc}" />
+            <circle cx="32" cy="63" r="5" fill="#f472b6" />
+            <circle cx="108" cy="63" r="5" fill="#f472b6" />
+          `;
+          frontHairSvg = `<path d="M30,74 A 40 36 0 0 1 110,74 L108,68 C94,61 80,64 70,59 C60,64 46,61 32,68 Z" fill="${hc}" />`;
+        } else if (avatarCfg.hairStyle === 'hs_ponytail') {
+          backHairSvg = `<path d="M96,44 Q126,42 120,86 Q106,82 102,58 Z" fill="${hc}" />`;
+          frontHairSvg = `<path d="M30,74 A 40 36 0 0 1 110,74 L108,68 C94,61 80,64 70,59 C60,64 46,61 32,68 Z" fill="${hc}" />`;
+        } else if (avatarCfg.hairStyle === 'hs_spiky') {
+          frontHairSvg = `<path d="M30,74 A 40 36 0 0 1 46,44 L52,28 L61,39 L70,24 L79,39 L88,28 L94,44 A 40 36 0 0 1 110,74 L108,68 C95,60 80,64 70,58 C60,64 45,60 32,68 Z" fill="${hc}" />`;
+        } else {
+          // hs_short
+          frontHairSvg = `<path d="M30,74 A 40 36 0 0 1 110,74 L108,68 C95,60 81,63 70,57 C59,63 45,60 32,68 Z" fill="${hc}" />`;
+        }
+      }
+
+      // 服装パーツ（首なしで肩ラインをy=100まで上げて頭と完全に密着）
+      let outfitSvg = `
+        <path d="M34,140 L34,114 C34,104 50,100 70,100 C90,100 106,104 106,114 L106,140 Z" fill="${ocObj.fill}" />
+        <path d="M54,102 Q70,115 86,102" fill="none" stroke="${ocObj.sub}" stroke-width="3.5" stroke-linecap="round" />
+      `;
+      if (avatarCfg.outfit === 'of_hoodie') {
+        outfitSvg += `
+          <line x1="70" y1="112" x2="70" y2="140" stroke="${ocObj.sub}" stroke-width="2.5" />
+          <circle cx="63" cy="121" r="2.2" fill="#ffffff" />
+          <circle cx="77" cy="121" r="2.2" fill="#ffffff" />
+        `;
+      } else if (avatarCfg.outfit === 'of_ribbon') {
+        outfitSvg += `
+          <polygon points="70,112 58,106 58,118" fill="#fb7185" />
+          <polygon points="70,112 82,106 82,118" fill="#fb7185" />
+          <circle cx="70" cy="112" r="3.5" fill="#e11d48" />
+        `;
+      } else if (avatarCfg.outfit === 'of_scarf') {
+        outfitSvg += `
+          <rect x="44" y="102" width="52" height="12" rx="6" fill="#ef4444" />
+          <rect x="76" y="110" width="12" height="24" rx="5" fill="#dc2626" />
+        `;
+      } else if (avatarCfg.outfit === 'of_royal') {
+        outfitSvg += `
+          <path d="M34,106 L106,106 L102,116 L38,116 Z" fill="#fef08a" />
+          <circle cx="70" cy="111" r="4" fill="#ef4444" />
+        `;
+      }
+
+      // 表情（通常 vs 正解喜ぶ顔）
+      const eyesAndMouthSvg = isJoy ? `
+        <path d="M47,76 Q53,68 59,76" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" />
+        <path d="M81,76 Q87,68 93,76" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" />
+        <ellipse cx="44" cy="84" rx="5.5" ry="3.2" fill="#fda4af" opacity="0.75" />
+        <ellipse cx="96" cy="84" rx="5.5" ry="3.2" fill="#fda4af" opacity="0.75" />
+        <path d="M62,86 Q70,97 78,86 Z" fill="#fb7185" stroke="#1e293b" stroke-width="2" stroke-linejoin="round" />
+      ` : `
+        <circle cx="53" cy="75" r="4.8" fill="#1e293b" />
+        <circle cx="87" cy="75" r="4.8" fill="#1e293b" />
+        <circle cx="51.5" cy="73.5" r="1.7" fill="#ffffff" />
+        <circle cx="85.5" cy="73.5" r="1.7" fill="#ffffff" />
+        <ellipse cx="44" cy="83" rx="5" ry="3" fill="#fda4af" opacity="0.65" />
+        <ellipse cx="96" cy="83" rx="5" ry="3" fill="#fda4af" opacity="0.65" />
+        <path d="M64,86 Q70,92 76,86" fill="none" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round" />
+      `;
+
+      return `
+        <svg viewBox="0 0 140 140" class="w-full h-full block" style="background: ${bgObj.css};">
+          <g class="${animClass}">
+            ${backHairSvg}
+            ${animalEarsSvg}
+            ${outfitSvg}
+            <!-- 頭（首なしで服の襟元にピタッと密着） -->
+            <rect x="32" y="40" width="76" height="72" rx="35" fill="${mcObj.fill}" stroke="${mcObj.stroke}" stroke-width="3" />
+            ${eyesAndMouthSvg}
+            ${frontHairSvg}
+          </g>
+        </svg>
+      `;
+    }
+
+    function updateHeaderUI(isJoy = false) {
+      applyAppTheme();
+      const avatarBox = document.getElementById('header-avatar-box');
+      if (avatarBox) {
+        const frameObj = AVATAR_CATALOG.frame.find(f => f.id === state.avatar.frame) || AVATAR_CATALOG.frame[0];
+        avatarBox.className = `w-12 h-12 rounded-2xl overflow-hidden shrink-0 shadow-2xs bg-white relative ${frameObj.borderClass}`;
+        avatarBox.innerHTML = renderAvatarSVG(state.avatar, isJoy) + (frameObj.badge
+          ? `<span class="absolute -top-0.5 -right-0.5 text-[11px] leading-none drop-shadow">${frameObj.badge}</span>`
+          : '');
+      }
+      const nameEl = document.getElementById('header-player-name');
+      if (nameEl) nameEl.textContent = state.playerName || 'チャレンジャー';
+
+      const rankEl = document.getElementById('header-rank-badge');
+      if (rankEl) {
+        const r = getRankInfo();
+        rankEl.textContent = r.title;
+        rankEl.className = `text-[10px] font-extrabold ${r.color}`;
+      }
+
+      const ptEl = document.getElementById('header-points');
+      if (ptEl) ptEl.textContent = state.points;
+
+      const dailyEl = document.getElementById('header-daily-status');
+      if (dailyEl) {
+        dailyEl.textContent = state.dailyClaimed
+          ? '受取済✅'
+          : `${Math.min(state.dailyCount, DAILY_GOAL)}/${DAILY_GOAL}問`;
+      }
+
+      const progEl = document.getElementById('header-progress-count');
+      if (progEl) progEl.textContent = getLearnedCount();
+
+      const rubyBtn = document.getElementById('header-ruby-btn');
+      if (rubyBtn) {
+        rubyBtn.textContent = state.showRuby ? 'ルビON' : 'ルビOFF';
+        rubyBtn.className = state.showRuby
+          ? 'btn-push px-2.5 py-1.5 rounded-2xl border text-xs font-extrabold transition bg-sky-50 border-sky-200 text-sky-700'
+          : 'btn-push px-2.5 py-1.5 rounded-2xl border text-xs font-extrabold transition bg-slate-100 border-slate-200 text-slate-500';
+      }
+    }
+
+    function recordCorrectAnswer(verbId, earnedPts = 10) {
+      state.points += earnedPts;
+      state.totalCorrect += 1;
+      state.learnedWords[verbId] = true;
+
+      const today = getTodayString();
+      if (state.dailyDate !== today) {
+        state.dailyDate = today;
+        state.dailyCount = 0;
+        state.dailyClaimed = false;
+      }
+      state.dailyCount += 1;
+      saveProgress();
+      updateHeaderUI(true);
+
+      if (state.dailyCount === DAILY_GOAL && !state.dailyClaimed) {
+        setTimeout(() => {
+          showToast('🎁 今日のノルマ5問達成！ログボを受け取ろう！', 'bg-amber-500 text-slate-900');
+        }, 500);
+      }
+    }
+
+    function toggleLearnedWord(verbId) {
+      state.learnedWords[verbId] = !state.learnedWords[verbId];
+      saveProgress();
+      updateHeaderUI(false);
+      render();
+    }
+
+    /**
+     * =========================================================================
+     * 画面切り替え・ホーム・フラッシュカード・クイズ・一覧
+     * =========================================================================
+     */
+    function switchView(viewName) {
+      state.view = viewName;
+      saveProgress();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function render() {
+      updateHeaderUI(false);
+      const main = document.getElementById('app-main');
+      if (!main) return;
+
+      if (state.view === 'cards') {
+        renderCardsView(main);
+      } else if (state.view === 'quiz') {
+        renderQuizView(main);
+      } else if (state.view === 'list') {
+        renderListView(main);
+      } else {
+        renderHomeView(main);
+      }
+    }
+
+    function renderHomeView(main) {
+      const learnedCount = getLearnedCount();
+      const progressPct = Math.round((learnedCount / VERBS.length) * 100);
+      const dailyRemaining = Math.max(0, DAILY_GOAL - state.dailyCount);
+      const canClaimDaily = state.dailyCount >= DAILY_GOAL && !state.dailyClaimed;
+      const frameObj = AVATAR_CATALOG.frame.find(f => f.id === state.avatar.frame) || AVATAR_CATALOG.frame[0];
+
+      main.innerHTML = `
+        <div class="space-y-5 animate-pop">
+          <!-- アバター＆進捗ダッシュボード -->
+          <div class="bg-white rounded-3xl p-4 sm:p-6 border-2 border-sky-100 shadow-xs flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+            <div class="relative shrink-0">
+              <button onclick="openAvatarModal()" class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden shadow-md block hover:scale-105 transition ${frameObj.borderClass}">
+                ${renderAvatarSVG(state.avatar, false)}
+              </button>
+              ${frameObj.badge ? `<span class="absolute -top-2 -left-2 text-xl drop-shadow">${frameObj.badge}</span>` : ''}
+              <button onclick="openAvatarModal()" class="absolute -bottom-2 right-1/2 translate-x-1/2 whitespace-nowrap bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow">
+                🎨 アバター・背景変更
+              </button>
+            </div>
+
+            <div class="flex-1 w-full space-y-3 text-center sm:text-left">
+              <div class="flex flex-wrap items-center justify-center sm:justify-between gap-2">
+                <div>
+                  <span class="text-xs font-extrabold text-sky-600">連続ログイン ${state.streakDays}日目 🔥</span>
+                  <h1 class="text-lg sm:text-xl font-extrabold text-slate-800">こんにちは、${state.playerName}さん！</h1>
+                </div>
+                <span class="text-xs font-extrabold bg-amber-50 border border-amber-200 text-amber-700 px-3 py-1 rounded-full">
+                  所持ポイント: ${state.points} pt
+                </span>
+              </div>
+
+              <!-- 20語マスター進捗バー -->
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs font-extrabold text-slate-600">
+                  <span>基本動詞 20語マスター度</span>
+                  <span class="text-emerald-600">${learnedCount} / 20語 (${progressPct}%)</span>
+                </div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200/70">
+                  <div class="h-full bg-gradient-to-r from-sky-400 to-emerald-500 rounded-full transition-all duration-500" style="width: ${progressPct}%"></div>
+                </div>
+              </div>
+
+              <!-- 毎日ログボバー -->
+              <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-extrabold text-amber-900">
+                  ${state.dailyClaimed
+                    ? '🎉 本日のログインボーナス（+30pt）受取完了！'
+                    : canClaimDaily
+                      ? '🎁 ノルマ5問クリア！ボーナスを受け取れます！'
+                      : `🎁 毎日ログボまであと <span class="text-amber-600 text-sm">${dailyRemaining}問</span> 正解しよう！`
+                  }
+                </div>
+                <button onclick="${canClaimDaily ? 'claimDailyBonus()' : 'openDailyModal()'}" class="btn-push px-3.5 py-1.5 rounded-xl text-xs font-extrabold ${canClaimDaily ? 'bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-xs animate-bounce' : 'bg-white border border-amber-300 text-amber-800 hover:bg-amber-100'}">
+                  ${canClaimDaily ? '🎁 +30pt 受け取る！' : '詳細を見る'}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 学習モード選択カード -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <button onclick="startQuiz('meaning')" class="btn-push bg-white hover:bg-sky-50/60 border-2 border-sky-200 rounded-3xl p-4 sm:p-5 text-left shadow-2xs flex items-start gap-3.5 transition">
+              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-2xl sm:text-3xl shrink-0">🎯</div>
+              <div class="space-y-1">
+                <span class="inline-block text-[10px] font-extrabold bg-sky-600 text-white px-2 py-0.5 rounded-md">+10pt / 1問</span>
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-800">意味4択クイズ</h2>
+                <p class="text-xs text-slate-600 font-bold leading-relaxed">英単語を見て正しい日本語の意味を4択から選ぼう！</p>
+              </div>
+            </button>
+
+            <button onclick="startQuiz('translate')" class="btn-push bg-white hover:bg-teal-50/60 border-2 border-teal-200 rounded-3xl p-4 sm:p-5 text-left shadow-2xs flex items-start gap-3.5 transition">
+              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-teal-100 text-teal-600 flex items-center justify-center text-2xl sm:text-3xl shrink-0">🌐</div>
+              <div class="space-y-1">
+                <span class="inline-block text-[10px] font-extrabold bg-teal-600 text-white px-2 py-0.5 rounded-md">+10pt / 1問</span>
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-800">和訳4択クイズ</h2>
+                <p class="text-xs text-slate-600 font-bold leading-relaxed">英文全体を読んでぴったりの日本語訳を選ぼう！</p>
+              </div>
+            </button>
+
+            <button onclick="startQuiz('scramble')" class="btn-push bg-white hover:bg-violet-50/60 border-2 border-violet-200 rounded-3xl p-4 sm:p-5 text-left shadow-2xs flex items-start gap-3.5 transition">
+              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-violet-100 text-violet-600 flex items-center justify-center text-2xl sm:text-3xl shrink-0">🧩</div>
+              <div class="space-y-1">
+                <span class="inline-block text-[10px] font-extrabold bg-violet-600 text-white px-2 py-0.5 rounded-md">+10pt / 1問</span>
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-800">並び替え英作</h2>
+                <p class="text-xs text-slate-600 font-bold leading-relaxed">バラバラの英単語をタップして正しい語順の英文を作ろう！</p>
+              </div>
+            </button>
+
+            <button onclick="startQuiz('typing')" class="btn-push bg-white hover:bg-rose-50/60 border-2 border-rose-200 rounded-3xl p-4 sm:p-5 text-left shadow-2xs flex items-start gap-3.5 transition">
+              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl sm:text-3xl shrink-0">⌨️</div>
+              <div class="space-y-1">
+                <span class="inline-block text-[10px] font-extrabold bg-rose-600 text-white px-2 py-0.5 rounded-md">+10pt / 1問</span>
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-800">タイピング英作</h2>
+                <p class="text-xs text-slate-600 font-bold leading-relaxed">日本語を見てスペルまで自力で英文を打ち込もう！</p>
+              </div>
+            </button>
+
+            <button onclick="startQuiz('past')" class="btn-push bg-white hover:bg-indigo-50/60 border-2 border-indigo-200 rounded-3xl p-4 sm:p-5 text-left shadow-2xs flex items-start gap-3.5 transition">
+              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-2xl sm:text-3xl shrink-0">⏳</div>
+              <div class="space-y-1">
+                <span class="inline-block text-[10px] font-extrabold bg-indigo-600 text-white px-2 py-0.5 rounded-md">+10pt / 1問</span>
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-800">過去形マスタークイズ</h2>
+                <p class="text-xs text-slate-600 font-bold leading-relaxed">went / ate / saw など重要な不規則変化も完全攻略！</p>
+              </div>
+            </button>
+
+            <button onclick="startQuiz('sentence')" class="btn-push bg-white hover:bg-amber-50/60 border-2 border-amber-200 rounded-3xl p-4 sm:p-5 text-left shadow-2xs flex items-start gap-3.5 transition">
+              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl sm:text-3xl shrink-0">✏️</div>
+              <div class="space-y-1">
+                <span class="inline-block text-[10px] font-extrabold bg-amber-500 text-slate-900 px-2 py-0.5 rounded-md">+10pt / 1問</span>
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-800">例文穴埋めチャレンジ</h2>
+                <p class="text-xs text-slate-600 font-bold leading-relaxed">実際の英文のカッコに入るぴったりの動詞を選ぼう！</p>
+              </div>
+            </button>
+          </div>
+
+          <!-- 暗記カード＆20語一覧ボタン -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <button onclick="startFlashcards('all')" class="btn-push bg-white hover:bg-emerald-50/60 border-2 border-emerald-200 rounded-3xl p-4 text-left shadow-2xs flex items-center gap-3.5 transition">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl shrink-0">🃏</div>
+              <div>
+                <div class="text-sm font-extrabold text-slate-800">暗記フラッシュカード</div>
+                <div class="text-xs text-slate-500 font-bold">音声発音つきでじっくり暗記</div>
+              </div>
+            </button>
+
+            <button onclick="switchView('list')" class="btn-push bg-white hover:bg-slate-50 border-2 border-slate-200 rounded-3xl p-4 flex items-center justify-between shadow-2xs transition">
+              <div class="flex items-center gap-3">
+                <span class="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-2xl">📋</span>
+                <div class="text-left">
+                  <div class="text-sm font-extrabold text-slate-800">基本動詞 20語一覧</div>
+                  <div class="text-xs text-slate-500 font-bold">習得チェック＆発音確認</div>
+                </div>
+              </div>
+              <span class="text-slate-400 font-extrabold text-lg">→</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- フラッシュカード ---
+    function startFlashcards(filter = 'all') {
+      state.cardFilter = filter;
+      state.cardIndex = 0;
+      state.cardFlipped = false;
+      switchView('cards');
+    }
+
+    function getFilteredCardVerbs() {
+      if (state.cardFilter === 'unlearned') {
+        const list = VERBS.filter(v => !state.learnedWords[v.id]);
+        return list.length > 0 ? list : VERBS;
+      }
+      return VERBS;
+    }
+
+    function renderCardsView(main) {
+      const list = getFilteredCardVerbs();
+      if (state.cardIndex >= list.length) state.cardIndex = 0;
+      const verb = list[state.cardIndex];
+      const isLearned = !!state.learnedWords[verb.id];
+
+      main.innerHTML = `
+        <div class="max-w-xl mx-auto space-y-4 animate-pop">
+          <div class="flex items-center justify-between">
+            <button onclick="switchView('home')" class="px-3.5 py-2 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-700">
+              ← ホームへ
+            </button>
+            <div class="flex items-center gap-1.5 bg-white p-1 rounded-2xl border border-slate-200">
+              <button onclick="startFlashcards('all')" class="px-3 py-1 rounded-xl text-xs font-extrabold ${state.cardFilter === 'all' ? 'bg-emerald-600 text-white' : 'text-slate-600'}">すべて (20)</button>
+              <button onclick="startFlashcards('unlearned')" class="px-3 py-1 rounded-xl text-xs font-extrabold ${state.cardFilter === 'unlearned' ? 'bg-amber-500 text-slate-900' : 'text-slate-600'}">未習得のみ</button>
+            </div>
+            <span class="text-xs font-extrabold text-slate-500">${state.cardIndex + 1} / ${list.length}</span>
+          </div>
+
+          <!-- カード本体 -->
+          <div onclick="state.cardFlipped = !state.cardFlipped; render();" class="cursor-pointer bg-white rounded-3xl p-6 sm:p-10 border-2 ${state.cardFlipped ? 'border-emerald-300 bg-emerald-50/20' : 'border-sky-200'} shadow-sm min-h-[290px] flex flex-col items-center justify-center text-center relative transition">
+            <span class="absolute top-4 left-4 text-[11px] font-extrabold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-xl">${verb.category}</span>
+            <button onclick="event.stopPropagation(); speakEnglish('${verb.base}')" class="absolute top-4 right-4 w-10 h-10 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-600 flex items-center justify-center text-lg" title="発音を聞く">
+              🔊
+            </button>
+
+            ${!state.cardFlipped ? `
+              <div class="space-y-3">
+                <div class="text-4xl sm:text-5xl font-extrabold text-slate-800 tracking-wide">${withEnRuby(verb.base)}</div>
+                <p class="text-xs font-bold text-slate-400 pt-4">タップして意味・過去形・例文を見る ↻</p>
+              </div>
+            ` : `
+              <div class="space-y-4 w-full animate-pop">
+                <div class="text-2xl sm:text-3xl font-extrabold text-emerald-700">${verb.meaning}</div>
+                <div class="inline-flex items-center gap-2 bg-indigo-50 border border-indigo-200 px-3.5 py-1.5 rounded-2xl text-xs font-extrabold text-indigo-700">
+                  <span>過去形:</span>
+                  <span class="text-base">${withEnRuby(verb.past)}</span>
+                  <button onclick="event.stopPropagation(); speakEnglish('${verb.past}')" class="ml-1 text-indigo-500 hover:text-indigo-700">🔊</button>
+                </div>
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200 text-left space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs sm:text-sm font-extrabold text-slate-800">${withEnRuby(verb.exampleEn)}</span>
+                    <button onclick="event.stopPropagation(); speakEnglish('${verb.exampleEn.replace(/'/g, "\\'")}')" class="text-sky-600 text-sm shrink-0 ml-2">🔊</button>
+                  </div>
+                  <div class="text-xs text-slate-500 font-bold">${verb.exampleJa}</div>
+                </div>
+              </div>
+            `}
+          </div>
+
+          <!-- 操作ボタン -->
+          <div class="flex items-center gap-2.5">
+            <button onclick="state.cardIndex = (state.cardIndex - 1 + ${list.length}) % ${list.length}; state.cardFlipped = false; render();" class="btn-push flex-1 py-3 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 font-extrabold text-sm text-slate-700">
+              ← 前へ
+            </button>
+            <button onclick="toggleLearnedWord('${verb.id}')" class="btn-push flex-1 py-3 rounded-2xl font-extrabold text-sm ${isLearned ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-900 border border-amber-300'}">
+              ${isLearned ? '✅ 覚えた済！' : '⭐ 覚えたにする'}
+            </button>
+            <button onclick="state.cardIndex = (state.cardIndex + 1) % ${list.length}; state.cardFlipped = false; render();" class="btn-push flex-1 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm">
+              次へ →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 4択クイズ・並び替え・和訳・タイピング英作・解説＋やり直し問題 ---
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function tokenizeSentence(sentence) {
+      const m = sentence.trim().match(/^(.+?)([.?!])$/);
+      const body = m ? m[1] : sentence.trim();
+      const punct = m ? m[2] : '.';
+      return {
+        words: body.split(/\s+/),
+        punct
+      };
+    }
+
+    function buildRetryDrill(target) {
+      const others = shuffleArray(VERBS.filter(v => v.id !== target.id)).slice(0, 2);
+      const usePast = Math.random() < 0.5;
+      if (usePast) {
+        const distractors = new Set(others.map(o => o.past).filter(p => p !== target.past));
+        if (distractors.size < 2 && `${target.base}ed` !== target.past) {
+          distractors.add(`${target.base}ed`);
+        }
+        for (const v of shuffleArray(VERBS)) {
+          if (distractors.size >= 2) break;
+          if (v.past !== target.past) distractors.add(v.past);
+        }
+        return {
+          question: `確認問題：「${target.base}（${target.meaning}）」の過去形はどれ？`,
+          correct: target.past,
+          choices: shuffleArray([target.past, ...Array.from(distractors).slice(0, 2)])
+        };
+      }
+      return {
+        question: `確認問題：「${target.base}」の意味として正しいのはどれ？`,
+        correct: target.meaning,
+        choices: shuffleArray([target.meaning, ...others.map(o => o.meaning)])
+      };
+    }
+
+    function startQuiz(mode = 'meaning') {
+      state.quizMode = mode;
+      state.quizCurrentIndex = 0;
+      state.quizSelected = null;
+      state.quizScore = 0;
+      state.quizFinished = false;
+      state.quizPerfectBonusGiven = false;
+      state.quizRetryRequired = false;
+      state.quizRetrySolved = false;
+      state.quizRetryChoice = null;
+      state.scramblePicked = [];
+      state.typingValue = '';
+
+      const selectedVerbs = shuffleArray(VERBS).slice(0, 10);
+      state.quizQueue = selectedVerbs.map(target => {
+        const others = shuffleArray(VERBS.filter(v => v.id !== target.id)).slice(0, 3);
+        let qType = 'choice';
+        let prompt = '';
+        let subPrompt = '';
+        let correctText = '';
+        let choices = [];
+        let scramblePool = [];
+        let punct = '.';
+
+        if (mode === 'meaning') {
+          prompt = withEnRuby(target.base);
+          subPrompt = 'この動詞の意味はどれ？';
+          correctText = target.meaning;
+          choices = shuffleArray([target, ...others]).map(v => v.meaning);
+        } else if (mode === 'translate') {
+          prompt = withEnRuby(target.exampleEn);
+          subPrompt = 'この英文の和訳として正しいものはどれ？';
+          correctText = target.exampleJa;
+          choices = shuffleArray([target, ...others]).map(v => v.exampleJa);
+        } else if (mode === 'past') {
+          prompt = `${withEnRuby(target.base)}（${target.meaning}）`;
+          subPrompt = 'この動詞の「過去形」はどれ？';
+          correctText = target.past;
+          const distractors = new Set();
+          others.forEach(o => {
+            if (o.past !== target.past) distractors.add(o.past);
+          });
+          if (distractors.size < 3 && `${target.base}ed` !== target.past) {
+            distractors.add(`${target.base}ed`);
+          }
+          for (const v of shuffleArray(VERBS)) {
+            if (distractors.size >= 3) break;
+            if (v.past !== target.past) distractors.add(v.past);
+          }
+          choices = shuffleArray([target.past, ...Array.from(distractors).slice(0, 3)]);
+        } else if (mode === 'sentence') {
+          const regex = new RegExp(`\\b(${target.base}|${target.base}s|${target.past})\\b`, 'i');
+          const match = target.exampleEn.match(regex);
+          const answerWord = match ? match[0] : target.base;
+          const blankSentence = target.exampleEn.replace(regex, '（　　　）');
+          prompt = withEnRuby(blankSentence);
+          subPrompt = target.exampleJa;
+          correctText = answerWord;
+          const wrongWords = others.map(o => {
+            if (answerWord.toLowerCase() === target.past.toLowerCase()) return o.past;
+            if (answerWord.toLowerCase().endsWith('s') && target.base !== 'has') return `${o.base}s`;
+            return o.base;
+          });
+          choices = shuffleArray([answerWord, ...wrongWords]);
+        } else if (mode === 'scramble') {
+          qType = 'scramble';
+          const tok = tokenizeSentence(target.exampleEn);
+          punct = tok.punct;
+          prompt = target.exampleJa;
+          subPrompt = `日本語に合うように単語を並び替えよう（使う動詞: ${target.base}）`;
+          correctText = `${tok.words.join(' ')}${punct}`;
+          scramblePool = shuffleArray(tok.words.map((w, idx) => ({ id: `${idx}_${w}`, word: w })));
+        } else if (mode === 'typing') {
+          qType = 'typing';
+          prompt = target.exampleJa;
+          subPrompt = `英文をタイピングしよう！（ヒント動詞: ${target.base}）`;
+          correctText = target.exampleEn;
+        }
+
+        return {
+          verb: target,
+          qType,
+          prompt,
+          subPrompt,
+          correctText,
+          choices,
+          scramblePool,
+          punct,
+          retryDrill: buildRetryDrill(target)
+        };
+      });
+
+      switchView('quiz');
+    }
+
+    function normalizeEn(str) {
+      return (str || '').trim().replace(/\s+/g, ' ').replace(/[.?!]+$/, '').toLowerCase();
+    }
+
+    function evaluateAnswer(userAnswer, isExactMatch) {
+      if (state.quizSelected !== null) return;
+      state.quizSelected = userAnswer;
+      const currentQ = state.quizQueue[state.quizCurrentIndex];
+
+      if (isExactMatch) {
+        state.quizScore += 1;
+        state.quizRetryRequired = false;
+        state.quizRetrySolved = true;
+        recordCorrectAnswer(currentQ.verb.id, 10);
+        showToast('⭕ 正解！ +10pt ゲット！', 'bg-emerald-600 text-white');
+      } else {
+        state.quizRetryRequired = true;
+        state.quizRetrySolved = false;
+        state.quizRetryChoice = null;
+        showToast('❌ 解説を読んで「やり直し問題」を解こう！', 'bg-rose-600 text-white');
+      }
+      render();
+    }
+
+    function answerQuiz(choiceText) {
+      const currentQ = state.quizQueue[state.quizCurrentIndex];
+      evaluateAnswer(choiceText, choiceText === currentQ.correctText);
+    }
+
+    function pickScrambleWord(tokenId) {
+      if (state.quizSelected !== null) return;
+      if (!state.scramblePicked.includes(tokenId)) {
+        state.scramblePicked.push(tokenId);
+        render();
+      }
+    }
+
+    function unpickScrambleWord(tokenId) {
+      if (state.quizSelected !== null) return;
+      state.scramblePicked = state.scramblePicked.filter(id => id !== tokenId);
+      render();
+    }
+
+    function submitScrambleAnswer() {
+      const currentQ = state.quizQueue[state.quizCurrentIndex];
+      if (state.quizSelected !== null || state.scramblePicked.length !== currentQ.scramblePool.length) return;
+      const builtWords = state.scramblePicked.map(id => {
+        const found = currentQ.scramblePool.find(t => t.id === id);
+        return found ? found.word : '';
+      });
+      const builtSentence = `${builtWords.join(' ')}${currentQ.punct}`;
+      evaluateAnswer(builtSentence, normalizeEn(builtSentence) === normalizeEn(currentQ.correctText));
+    }
+
+    function submitTypingAnswer() {
+      const currentQ = state.quizQueue[state.quizCurrentIndex];
+      if (state.quizSelected !== null) return;
+      const inputEl = document.getElementById('typing-answer-input');
+      const val = inputEl ? inputEl.value : state.typingValue;
+      if (!val.trim()) {
+        showToast('英文を入力してから判定ボタンを押してね！', 'bg-amber-500 text-slate-900');
+        return;
+      }
+      state.typingValue = val;
+      evaluateAnswer(val.trim(), normalizeEn(val) === normalizeEn(currentQ.correctText));
+    }
+
+    function answerRetryDrill(choiceText) {
+      const currentQ = state.quizQueue[state.quizCurrentIndex];
+      state.quizRetryChoice = choiceText;
+      if (choiceText === currentQ.retryDrill.correct) {
+        state.quizRetrySolved = true;
+        state.points += 3;
+        saveProgress();
+        updateHeaderUI(true);
+        showToast('✅ やり直しクリア！ +3pt 獲得！次へ進めます', 'bg-emerald-600 text-white');
+      } else {
+        showToast('❌ もう一度上の解説を読んで選び直そう！', 'bg-rose-600 text-white');
+      }
+      render();
+    }
+
+    function nextQuizQuestion() {
+      const currentQ = state.quizQueue[state.quizCurrentIndex];
+      if (state.quizRetryRequired && !state.quizRetrySolved) {
+        showToast('先に「やり直し問題」に正解してから次へ進もう！', 'bg-amber-500 text-slate-900');
+        return;
+      }
+      if (state.quizCurrentIndex + 1 >= state.quizQueue.length) {
+        state.quizFinished = true;
+      } else {
+        state.quizCurrentIndex += 1;
+        state.quizSelected = null;
+        state.quizRetryRequired = false;
+        state.quizRetrySolved = false;
+        state.quizRetryChoice = null;
+        state.scramblePicked = [];
+        state.typingValue = '';
+      }
+      render();
+    }
+
+    function renderQuizView(main) {
+      if (state.quizFinished) {
+        const isPerfect = state.quizScore === state.quizQueue.length;
+        if (isPerfect && !state.quizPerfectBonusGiven) {
+          state.quizPerfectBonusGiven = true;
+          state.points += 20;
+          saveProgress();
+          updateHeaderUI(true);
+        }
+        main.innerHTML = `
+          <div class="max-w-md mx-auto bg-white rounded-3xl p-6 sm:p-8 border-2 border-sky-200 shadow-sm text-center space-y-5 animate-pop">
+            <div class="w-24 h-24 mx-auto rounded-3xl overflow-hidden border-2 border-sky-300 shadow">
+              ${renderAvatarSVG(state.avatar, true)}
+            </div>
+            <div class="space-y-1">
+              <span class="text-xs font-extrabold text-sky-600">クイズ結果発表！</span>
+              <h2 class="text-2xl font-extrabold text-slate-800">${state.quizQueue.length}問中 <span class="text-emerald-600 text-3xl">${state.quizScore}問</span> 正解！</h2>
+              ${isPerfect ? `<p class="text-xs font-extrabold text-amber-600 pt-1">🏆 パーフェクトボーナス +20pt 獲得！</p>` : ''}
+            </div>
+            <div class="flex flex-col gap-2.5 pt-2">
+              <button onclick="startQuiz('${state.quizMode}')" class="btn-push w-full py-3.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm">
+                🔄 もう1回挑戦する
+              </button>
+              <button onclick="switchView('home')" class="btn-push w-full py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm">
+                🏠 ホームへ戻る
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const q = state.quizQueue[state.quizCurrentIndex];
+      const answered = state.quizSelected !== null;
+      const isCorrect = answered && (
+        q.qType === 'choice'
+          ? state.quizSelected === q.correctText
+          : normalizeEn(state.quizSelected) === normalizeEn(q.correctText)
+      );
+      const canProceed = answered && (!state.quizRetryRequired || state.quizRetrySolved);
+
+      let inputAreaHtml = '';
+      if (q.qType === 'choice') {
+        inputAreaHtml = `
+          <div class="grid grid-cols-1 gap-2.5">
+            ${q.choices.filter(choice => !answered || choice === q.correctText || choice === state.quizSelected).map(choice => {
+              let btnClass = 'bg-white hover:bg-sky-50 border-slate-200 text-slate-800';
+              let icon = '';
+              if (answered) {
+                if (choice === q.correctText) {
+                  btnClass = 'bg-emerald-50 border-emerald-500 text-emerald-800 ring-2 ring-emerald-200';
+                  icon = '⭕';
+                } else if (choice === state.quizSelected) {
+                  btnClass = 'bg-rose-50 border-rose-500 text-rose-800';
+                  icon = '❌';
+                }
+              }
+              const escapedChoice = choice.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+              const displayChoice = (state.quizMode === 'past' || state.quizMode === 'sentence') ? withEnRuby(choice) : choice;
+              return `
+                <button
+                  onclick="answerQuiz('${escapedChoice}')"
+                  ${answered ? 'disabled' : ''}
+                  class="btn-push w-full p-4 rounded-2xl border-2 font-extrabold text-sm sm:text-base text-left flex items-center justify-between transition ${btnClass}"
+                >
+                  <span>${displayChoice}</span>
+                  <span>${icon}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (q.qType === 'scramble') {
+        const pickedTokens = state.scramblePicked.map(id => q.scramblePool.find(t => t.id === id)).filter(Boolean);
+        const remainingTokens = q.scramblePool.filter(t => !state.scramblePicked.includes(t.id));
+        const allPicked = pickedTokens.length === q.scramblePool.length;
+
+        inputAreaHtml = `
+          <div class="space-y-3">
+            <div class="min-h-[64px] bg-white rounded-2xl p-3 border-2 ${answered ? (isCorrect ? 'border-emerald-500 bg-emerald-50/40' : 'border-rose-500 bg-rose-50/40') : 'border-violet-300'} flex flex-wrap items-center gap-2">
+              ${pickedTokens.length === 0 ? `<span class="text-xs font-bold text-slate-400">下の単語をタップして並べよう…</span>` : ''}
+              ${pickedTokens.map(t => `
+                <button
+                  onclick="unpickScrambleWord('${t.id}')"
+                  ${answered ? 'disabled' : ''}
+                  class="px-3 py-1.5 rounded-xl bg-violet-600 text-white font-extrabold text-sm shadow-2xs hover:bg-violet-500 transition"
+                >
+                  ${withEnRuby(t.word)}
+                </button>
+              `).join('')}
+              <span class="text-base font-extrabold text-slate-600 ml-auto">${q.punct}</span>
+            </div>
+
+            ${!answered ? `
+              <div class="flex flex-wrap gap-2 justify-center bg-slate-50 p-3.5 rounded-2xl border border-slate-200 min-h-[62px]">
+                ${remainingTokens.map(t => `
+                  <button
+                    onclick="pickScrambleWord('${t.id}')"
+                    class="btn-push px-3.5 py-2 rounded-xl bg-white border-2 border-slate-300 hover:border-violet-400 text-slate-800 font-extrabold text-sm shadow-2xs"
+                  >
+                    ${withEnRuby(t.word)}
+                  </button>
+                `).join('')}
+              </div>
+
+              <button
+                onclick="submitScrambleAnswer()"
+                ${!allPicked ? 'disabled' : ''}
+                class="btn-push w-full py-3.5 rounded-2xl font-extrabold text-sm transition ${allPicked ? 'bg-violet-600 hover:bg-violet-700 text-white shadow-sm' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}"
+              >
+                この並びで回答する！
+              </button>
+            ` : `
+              <div class="bg-white rounded-2xl p-3.5 border border-slate-200 text-xs font-extrabold space-y-1">
+                <div class="${isCorrect ? 'text-emerald-700' : 'text-rose-600'}">あなたの回答：${state.quizSelected}</div>
+                ${!isCorrect ? `<div class="text-emerald-700">正しい英文：${withEnRuby(q.correctText)}</div>` : ''}
+              </div>
+            `}
+          </div>
+        `;
+      } else if (q.qType === 'typing') {
+        inputAreaHtml = `
+          <div class="space-y-3">
+            ${!answered ? `
+              <div class="bg-white rounded-2xl p-4 border-2 border-rose-200 space-y-3">
+                <input
+                  id="typing-answer-input"
+                  type="text"
+                  value="${(state.typingValue || '').replace(/"/g, '&quot;')}"
+                  oninput="state.typingValue = this.value"
+                  onkeydown="if(event.key==='Enter'){ submitTypingAnswer(); }"
+                  placeholder="例: I play tennis after school."
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-rose-500 focus:outline-none text-base font-extrabold text-slate-800"
+                />
+                <button
+                  onclick="submitTypingAnswer()"
+                  class="btn-push w-full py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow-sm"
+                >
+                  決定して採点する！
+                </button>
+              </div>
+            ` : `
+              <div class="bg-white rounded-2xl p-4 border-2 ${isCorrect ? 'border-emerald-400' : 'border-rose-400'} text-xs font-extrabold space-y-1.5">
+                <div class="${isCorrect ? 'text-emerald-700' : 'text-rose-600'}">
+                  ${isCorrect ? '⭕' : '❌'} あなたの入力：${state.quizSelected}
+                </div>
+                ${!isCorrect ? `<div class="text-emerald-700">✅ 正解の英文：${withEnRuby(q.correctText)}</div>` : ''}
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      main.innerHTML = `
+        <div class="max-w-xl mx-auto space-y-4 animate-pop">
+          <div class="flex items-center justify-between">
+            <button onclick="switchView('home')" class="px-3.5 py-2 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-700">
+              ← やめる
+            </button>
+            <span class="text-xs font-extrabold bg-white border border-slate-200 px-3 py-1.5 rounded-2xl text-slate-700">
+              問題 ${state.quizCurrentIndex + 1} / ${state.quizQueue.length}
+            </span>
+          </div>
+
+          <!-- 問題カード（回答・解説表示時はスッキリクリアして解説へフォーカス） -->
+          ${!answered ? `
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-sky-200 shadow-xs text-center space-y-3 relative">
+              <button onclick="speakEnglish('${q.verb.base}')" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-slate-100 hover:bg-sky-100 text-slate-700 flex items-center justify-center text-base" title="発音を聞く">
+                🔊
+              </button>
+              <div class="text-xs font-extrabold text-sky-600">${q.subPrompt}</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-slate-800 leading-snug pt-1">${q.prompt}</div>
+            </div>
+          ` : `
+            <div class="bg-white/90 rounded-2xl px-4 py-3 border border-slate-200 flex items-center justify-between gap-3 animate-pop">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-lg shrink-0">${isCorrect ? '⭕' : '❌'}</span>
+                <span class="text-sm font-extrabold text-slate-700 truncate">${withEnRuby(q.verb.base)} → ${q.correctText}</span>
+              </div>
+              <button onclick="speakEnglish('${q.verb.base}')" class="px-2.5 py-1 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-extrabold shrink-0">
+                🔊 発音
+              </button>
+            </div>
+          `}
+
+          ${inputAreaHtml}
+
+          ${answered ? `
+            <div class="bg-slate-800 text-white rounded-2xl p-4 sm:p-5 space-y-3 animate-pop">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-sky-300">📖 ワンポイント解説</span>
+                <button onclick="speakEnglish('${q.verb.exampleEn.replace(/'/g, "\\'")}')" class="text-xs bg-slate-700 hover:bg-slate-600 px-2.5 py-1 rounded-lg font-extrabold">🔊 例文発音</button>
+              </div>
+              <div class="text-xs sm:text-sm font-bold text-slate-100 bg-slate-700/70 p-3 rounded-xl space-y-1">
+                <div>・基本形：<strong class="text-amber-300">${withEnRuby(q.verb.base)}</strong> ／ 過去形：<strong class="text-emerald-300">${withEnRuby(q.verb.past)}</strong></div>
+                <div>・意味：${q.verb.meaning}</div>
+                <div class="text-slate-300 text-xs pt-0.5">・例文：${withEnRuby(q.verb.exampleEn)}（${q.verb.exampleJa}）</div>
+              </div>
+
+              ${state.quizRetryRequired ? `
+                <div class="bg-amber-500/15 border-2 border-amber-400 rounded-xl p-3.5 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-amber-300">🔁 解説チェック！やり直し問題</span>
+                    ${state.quizRetrySolved
+                      ? `<span class="text-[11px] font-extrabold bg-emerald-500 text-slate-950 px-2 py-0.5 rounded-full">クリア済！</span>`
+                      : `<span class="text-[11px] font-extrabold text-amber-200">正解すると次へ進めます</span>`
+                    }
+                  </div>
+                  <div class="text-xs font-extrabold text-white">${q.retryDrill.question}</div>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    ${q.retryDrill.choices.map(rc => {
+                      const escapedRc = rc.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                      let rClass = 'bg-slate-700 hover:bg-slate-600 border-slate-500 text-white';
+                      if (state.quizRetryChoice === rc) {
+                        rClass = rc === q.retryDrill.correct
+                          ? 'bg-emerald-500 border-emerald-300 text-slate-950'
+                          : 'bg-rose-500 border-rose-300 text-white';
+                      } else if (state.quizRetrySolved && rc === q.retryDrill.correct) {
+                        rClass = 'bg-emerald-500 border-emerald-300 text-slate-950';
+                      }
+                      return `
+                        <button
+                          onclick="answerRetryDrill('${escapedRc}')"
+                          ${state.quizRetrySolved ? 'disabled' : ''}
+                          class="py-2 px-3 rounded-xl border font-extrabold text-xs transition ${rClass}"
+                        >
+                          ${withEnRuby(rc)}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              ` : ''}
+
+              <button
+                onclick="nextQuizQuestion()"
+                ${!canProceed ? 'disabled' : ''}
+                class="btn-push w-full mt-1 py-3 rounded-xl font-extrabold text-sm transition ${
+                  canProceed
+                    ? 'bg-sky-500 hover:bg-sky-400 text-slate-950'
+                    : 'bg-slate-600 text-slate-400 cursor-not-allowed'
+                }"
+              >
+                ${!canProceed
+                  ? '🔒 上のやり直し問題に正解すると進めます'
+                  : (state.quizCurrentIndex + 1 >= state.quizQueue.length ? '結果を見る 🏆' : '次の問題へ →')
+                }
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderListView(main) {
+      const filtered = VERBS.filter(v => {
+        if (state.listFilter === 'learned') return !!state.learnedWords[v.id];
+        if (state.listFilter === 'unlearned') return !state.learnedWords[v.id];
+        return true;
+      });
+
+      main.innerHTML = `
+        <div class="space-y-4 animate-pop">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button onclick="switchView('home')" class="px-3.5 py-2 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-700">
+              ← ホームへ
+            </button>
+            <div class="flex items-center gap-1.5 bg-white p-1 rounded-2xl border border-slate-200">
+              <button onclick="state.listFilter='all'; render();" class="px-3 py-1 rounded-xl text-xs font-extrabold ${state.listFilter === 'all' ? 'bg-slate-800 text-white' : 'text-slate-600'}">すべて (20)</button>
+              <button onclick="state.listFilter='learned'; render();" class="px-3 py-1 rounded-xl text-xs font-extrabold ${state.listFilter === 'learned' ? 'bg-emerald-600 text-white' : 'text-slate-600'}">覚えた (${getLearnedCount()})</button>
+              <button onclick="state.listFilter='unlearned'; render();" class="px-3 py-1 rounded-xl text-xs font-extrabold ${state.listFilter === 'unlearned' ? 'bg-amber-500 text-slate-900' : 'text-slate-600'}">未習得</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${filtered.map(v => {
+              const isLearned = !!state.learnedWords[v.id];
+              return `
+                <div class="bg-white rounded-2xl p-4 border-2 ${isLearned ? 'border-emerald-200' : 'border-slate-200'} shadow-2xs flex flex-col justify-between gap-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <span class="text-xl font-extrabold text-slate-800">${withEnRuby(v.base)}</span>
+                        <span class="text-xs font-extrabold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">過去: ${withEnRuby(v.past)}</span>
+                      </div>
+                      <div class="text-xs font-extrabold text-slate-600 mt-1">${v.meaning}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <button onclick="speakEnglish('${v.base}')" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-sky-100 text-slate-700 flex items-center justify-center text-sm" title="発音">🔊</button>
+                      <button onclick="toggleLearnedWord('${v.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold ${isLearned ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}">
+                        ${isLearned ? '✅ 済' : '未'}
+                      </button>
+                    </div>
+                  </div>
+                  <div class="text-[11px] text-slate-500 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                    <div class="font-bold text-slate-700">${withEnRuby(v.exampleEn)}</div>
+                    <div>${v.exampleJa}</div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * モーダル操作（2Dアバター＆背景・フレームショップ / 毎日ログボ / リセット）
+     * =========================================================================
+     */
+    function openAvatarModal() {
+      const modal = document.getElementById('avatar-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderAvatarModalContent();
+    }
+
+    function closeAvatarModal() {
+      const modal = document.getElementById('avatar-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function selectOrUnlockAvatarItem(categoryKey, itemId, cost) {
+      const isUnlocked = state.unlockedItems.includes(itemId) || cost === 0;
+      if (!isUnlocked) {
+        if (state.points < cost) {
+          showToast(`ポイントが足りません！（必要: ${cost}pt / 所持: ${state.points}pt）`, 'bg-rose-600 text-white');
+          return;
+        }
+        state.points -= cost;
+        state.unlockedItems.push(itemId);
+        showToast(`✨ 新しいアイテムを解放しました！（-${cost}pt）`, 'bg-amber-500 text-slate-950');
+      }
+      state.avatar[categoryKey] = itemId;
+      if (categoryKey !== 'frame' && categoryKey !== 'appTheme') {
+        state.avatar.customImageUrl = '';
+      }
+      state.avatarCreated = true;
+      saveProgress();
+      updateHeaderUI(true);
+      renderAvatarModalContent();
+      if (state.view === 'home') render();
+    }
+
+    function handleAvatarImageUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        state.avatar.customImageUrl = e.target.result;
+        saveProgress();
+        updateHeaderUI(true);
+        renderAvatarModalContent();
+        if (state.view === 'home') render();
+        showToast('🖼️ オリジナル画像を設定しました！', 'bg-sky-600 text-white');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearAvatarCustomImage() {
+      state.avatar.customImageUrl = '';
+      saveProgress();
+      updateHeaderUI(false);
+      renderAvatarModalContent();
+      if (state.view === 'home') render();
+    }
+
+    function renderAvatarModalContent() {
+      const box = document.getElementById('avatar-modal-content');
+      if (!box) return;
+
+      const isHuman = state.avatar.baseType === 'type_human';
+      const tabs = [
+        { key: 'baseType', label: 'キャラ' },
+        { key: 'mainColor', label: 'はだ・体色' },
+        ...(isHuman ? [
+          { key: 'hairStyle', label: '髪型' },
+          { key: 'hairColor', label: '髪色' }
+        ] : []),
+        { key: 'outfit', label: 'ふく' },
+        { key: 'outfitColor', label: 'ふくの色' },
+        { key: 'bg', label: 'アバター背景' },
+        { key: 'frame', label: '✨フレーム枠' },
+        { key: 'appTheme', label: '🏞️画面背景' }
+      ];
+
+      if (!tabs.some(t => t.key === state.avatarEditTab)) {
+        state.avatarEditTab = 'baseType';
+      }
+
+      const currentItems = AVATAR_CATALOG[state.avatarEditTab] || [];
+      const frameObj = AVATAR_CATALOG.frame.find(f => f.id === state.avatar.frame) || AVATAR_CATALOG.frame[0];
+
+      box.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-800">🎨 アバター＆画面きせかえ</h2>
+              <p class="text-xs font-bold text-slate-500">学習ポイントでパーツ・フレーム・画面背景を解放しよう！</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold bg-amber-100 text-amber-800 px-3 py-1 rounded-full">💰 ${state.points} pt</span>
+              <button onclick="closeAvatarModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold">✕</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <div class="relative shrink-0">
+              <div class="w-24 h-24 rounded-3xl overflow-hidden bg-white shadow-sm ${frameObj.borderClass}">
+                ${renderAvatarSVG(state.avatar, true)}
+              </div>
+              ${frameObj.badge ? `<span class="absolute -top-2 -left-2 text-xl">${frameObj.badge}</span>` : ''}
+            </div>
+            <div class="flex-1 w-full space-y-2.5">
+              <div>
+                <label class="block text-[11px] font-extrabold text-slate-500 mb-1">ニックネーム</label>
+                <input
+                  type="text"
+                  maxlength="14"
+                  value="${(state.playerName || '').replace(/"/g, '&quot;')}"
+                  onchange="state.playerName = this.value.trim() || 'チャレンジャー'; saveProgress(); updateHeaderUI(false); if(state.view==='home') render();"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-extrabold text-slate-800 bg-white"
+                />
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-sky-50 text-xs font-extrabold text-slate-700">
+                  📷 画像アップロード
+                  <input type="file" accept="image/*" class="hidden" onchange="handleAvatarImageUpload(event)" />
+                </label>
+                ${state.avatar.customImageUrl ? `
+                  <button onclick="clearAvatarCustomImage()" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-xs font-extrabold">
+                    2Dキャラに戻す
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+
+          <!-- カテゴリタブ -->
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            ${tabs.map(t => `
+              <button
+                onclick="state.avatarEditTab='${t.key}'; renderAvatarModalContent();"
+                class="px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition ${state.avatarEditTab === t.key ? 'bg-sky-600 text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}"
+              >
+                ${t.label}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- アイテム一覧 -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            ${currentItems.map(item => {
+              const selected = state.avatar[state.avatarEditTab] === item.id;
+              const unlocked = state.unlockedItems.includes(item.id) || item.cost === 0;
+              let swatchHtml = '';
+              if (item.fill) {
+                swatchHtml = `<span class="w-6 h-6 rounded-full border border-slate-300 shrink-0" style="background:${item.fill};"></span>`;
+              } else if (item.css) {
+                swatchHtml = `<span class="w-6 h-6 rounded-lg border border-slate-300 shrink-0" style="background:${item.css};"></span>`;
+              } else if (item.preview) {
+                swatchHtml = `<span class="w-6 h-6 rounded-lg border border-slate-300 shrink-0" style="background:${item.preview};"></span>`;
+              } else if (item.icon) {
+                swatchHtml = `<span class="text-lg shrink-0">${item.icon}</span>`;
+              } else if (item.badge !== undefined) {
+                swatchHtml = `<span class="text-base shrink-0">${item.badge || '🖼️'}</span>`;
+              }
+
+              return `
+                <button
+                  onclick="selectOrUnlockAvatarItem('${state.avatarEditTab}', '${item.id}', ${item.cost})"
+                  class="btn-push p-3 rounded-2xl border-2 text-left flex items-center justify-between gap-2 transition ${
+                    selected
+                      ? 'border-sky-500 bg-sky-50/70'
+                      : unlocked
+                        ? 'border-slate-200 bg-white hover:border-sky-300'
+                        : 'border-amber-200 bg-amber-50/40 hover:bg-amber-50'
+                  }"
+                >
+                  <div class="flex items-center gap-2 min-w-0">
+                    ${swatchHtml}
+                    <span class="text-xs font-extrabold text-slate-800 truncate">${item.name}</span>
+                  </div>
+                  <span class="text-[10px] font-extrabold shrink-0 ${
+                    selected
+                      ? 'text-sky-600'
+                      : unlocked
+                        ? 'text-emerald-600'
+                        : 'bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded-md'
+                  }">
+                    ${selected ? '装着中' : unlocked ? '所持済' : `${item.cost}pt`}
+                  </span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="pt-2">
+            <button onclick="closeAvatarModal()" class="btn-push w-full py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm">
+              完了して閉じる
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function openDailyModal() {
+      const modal = document.getElementById('daily-modal');
+      const box = document.getElementById('daily-modal-content');
+      if (!modal || !box) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const count = Math.min(state.dailyCount, DAILY_GOAL);
+      const canClaim = state.dailyCount >= DAILY_GOAL && !state.dailyClaimed;
+
+      box.innerHTML = `
+        <div class="text-center space-y-4">
+          <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl mx-auto">🎁</div>
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-800">毎日ログインボーナス</h3>
+            <p class="text-xs font-bold text-slate-500 mt-1">1日5問クイズに正解すると +30pt プレゼント！</p>
+          </div>
+
+          <div class="flex justify-center gap-2 py-2">
+            ${Array.from({ length: DAILY_GOAL }).map((_, i) => `
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-extrabold border-2 ${i < count ? 'bg-amber-400 border-amber-500 text-slate-950' : 'bg-slate-100 border-slate-200 text-slate-400'}">
+                ${i < count ? '★' : i + 1}
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="flex gap-2.5 pt-2">
+            <button onclick="closeDailyModal()" class="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm">
+              閉じる
+            </button>
+            ${canClaim ? `
+              <button onclick="claimDailyBonus()" class="flex-1 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-sm">
+                🎁 +30pt 受取！
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function closeDailyModal() {
+      const modal = document.getElementById('daily-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function claimDailyBonus() {
+      if (state.dailyCount < DAILY_GOAL || state.dailyClaimed) return;
+      state.dailyClaimed = true;
+      state.points += 30;
+      saveProgress();
+      updateHeaderUI(true);
+      closeDailyModal();
+      if (state.view === 'home') render();
+      showToast('🎉 毎日ログボ +30pt を受け取りました！', 'bg-amber-500 text-slate-950');
+    }
+
+    function openResetModal() {
+      const modal = document.getElementById('reset-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('reset-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmResetProgress() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      state = createDefaultState();
+      saveProgress();
+      closeResetModal();
+      render();
+      showToast('学習データをリセットしました', 'bg-slate-800 text-white');
+    }
+
+    window.onload = function() {
+      render();
+    };
+  </script>
+</body>
+</html>
